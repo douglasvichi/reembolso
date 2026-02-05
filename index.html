@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Reembolso - Modelo Novo</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Courier+Prime&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- RESET & BASIC CONFIG --- */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #7f8c8d;
+            --accent-color: #2980b9;
+            --border-color: #ddd;
+            --bg-gray: #f9f9f9;
+            --signed-color: #1e3a8a; /* Azul caneta/digital */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e0e0e0;
+            color: #333;
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        /* --- CONTROLS (Screen Only) --- */
+        .controls {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn {
+            padding: 8px 16px;
+            cursor: pointer;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .btn:hover { background: #1c5980; }
+
+        /* --- A4 PAGE SETUP --- */
+        .page-container {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 0 auto;
+            padding: 15mm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* --- HEADER --- */
+        header {
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 15px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            max-height: 60px;
+            max-width: 200px;
+        }
+
+        .report-title h1 {
+            font-size: 24px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            text-align: right;
+        }
+        .report-title p {
+            text-align: right;
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+
+        /* Grid de Dados do Usuário */
+        .user-info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background-color: var(--bg-gray);
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-item label {
+            font-size: 10px;
+            color: var(--secondary-color);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .info-item span {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* --- SECTIONS --- */
+        .section-title {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            border-radius: 4px 4px 0 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* --- TABLES --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 11px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .location-cell strong { display: block; color: var(--accent-color); font-size: 10px; margin-top: 4px; }
+        .location-cell span { display: block; color: #555; }
+
+        .money-col { text-align: right; white-space: nowrap; font-weight: bold; }
+        .center-col { text-align: center; }
+
+        /* --- RECEIPTS GRID --- */
+        .receipts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+            page-break-inside: avoid;
+        }
+
+        .receipt-card {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .receipt-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            object-position: top center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .receipt-info {
+            padding: 8px;
+            font-size: 10px;
+            background: #fff;
+        }
+
+        /* --- SUMMARY --- */
+        .summary-box {
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            background: var(--bg-gray);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            margin-top: 30px;
+            page-break-inside: avoid;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .summary-row.total {
+            border-top: 2px solid var(--primary-color);
+            padding-top: 10px;
+            margin-top: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .discount-text { color: #c0392b; }
+
+        .terms {
+            margin-top: 30px;
+            font-size: 10px;
+            color: #777;
+            text-align: justify;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            page-break-inside: avoid;
+        }
+
+        /* --- DIGITAL SIGNATURES AREA --- */
+        .signatures-area {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            page-break-inside: avoid;
+        }
+
+        .sig-block {
+            flex: 1;
+            text-align: center;
+            background: #fdfdfd;
+            border: 1px dashed #ccc;
+            padding: 15px;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        /* Estilo da Assinatura Digital */
+        .digital-sig-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .sig-script {
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: var(--signed-color);
+            margin-bottom: 2px;
+        }
+
+        .sig-hash {
+            font-family: 'Courier Prime', monospace;
+            font-size: 9px;
+            color: #888;
+            background: #eee;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* Linha e Nomes */
+        .sig-info {
+            border-top: 1px solid #ddd;
+            padding-top: 8px;
+        }
+        .sig-info strong { display: block; font-size: 12px; }
+        .sig-info span { display: block; font-size: 10px; color: #666; }
+
+        /* Badge "Assinado" */
+        .signed-badge {
+            position: absolute;
+            top: -10px;
+            right: -5px;
+            background: #27ae60;
+            color: white;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .signatures-area.two-cols .sig-block { width: 45%; }
+        .signatures-area.three-cols .sig-block { width: 30%; }
+
+        /* --- PRINT MEDIA QUERIES --- */
+        @media print {
+            body { background: none; padding: 0; }
+            .controls { display: none; }
+            .page-container {
+                width: 100%;
+                box-shadow: none;
+                margin: 0;
+                padding: 10mm 15mm;
+                min-height: auto;
+            }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; page-break-after: auto; }
+            thead { display: table-header-group; }
+            tfoot { display: table-footer-group; }
+            .no-break { page-break-inside: avoid; }
+            
+            /* Ajuste para garantir que cores de fundo apareçam na impressão (opcional, dependendo do browser) */
+            .sig-block { border: 1px solid #ddd; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <span>Controles de Visualização:</span>
+        <button class="btn" onclick="toggleSignatures(2)">2 Assinaturas</button>
+        <button class="btn" onclick="toggleSignatures(3)">3 Assinaturas</button>
+        <button class="btn" style="background-color: #27ae60;" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </div>
+
+    <div class="page-container">
+
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <img src="https://www.casejp.com/galeria/sua-logo-marca-11.png" alt="Logo Cliente">
+                </div>
+                <div class="report-title">
+                    <h1>Relatório de Reembolso</h1>
+                    <p>Período: <strong>01/01/2026</strong> até <strong>31/01/2026</strong></p>
+                </div>
+            </div>
+
+            <div class="user-info-grid">
+                <div class="info-item">
+                    <label>Colaborador</label>
+                    <span>Sheila Barros</span>
+                </div>
+                <div class="info-item">
+                    <label>CPF</label>
+                    <span>123.456.789-00</span>
+                </div>
+                <div class="info-item">
+                    <label>Centro de Custo</label>
+                    <span>Vendas - SP</span>
+                </div>
+                <div class="info-item">
+                    <label>E-mail</label>
+                    <span>sheila.barros@email.com</span>
+                </div>
+
+                <div class="info-item">
+                    <label>Banco</label>
+                    <span>Banco do Brasil</span>
+                </div>
+                <div class="info-item">
+                    <label>Agência / Conta</label>
+                    <span>0001 / 12345-6</span>
+                </div>
+                <div class="info-item">
+                    <label>Chave Pix</label>
+                    <span>sheila@pix.com</span>
+                </div>
+                <div class="info-item">
+                    <label>Veículo Utilizado</label>
+                    <span>Honda Civic - ABC-1234</span>
+                </div>
+                
+                <div class="info-item">
+                    <label>Combustível</label>
+                    <span>Gasolina</span>
+                </div>
+                <div class="info-item">
+                    <label>Valor Km</label>
+                    <span>R$ 1,00</span>
+                </div>
+                <div class="info-item">
+                    <label>Matrícula</label>
+                    <span>---</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="section-km">
+            <div class="section-title">
+                <span>📍 Deslocamentos (KM)</span>
+                <span>Subtotal: R$ 7.226,80</span>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th width="10%">Data</th>
+                        <th width="35%">Origem (A)</th>
+                        <th width="35%">Destino (B)</th>
+                        <th width="10%" class="center-col">Distância</th>
+                        <th width="10%" class="money-col">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>08/01/2026</td>
+                        <td class="location-cell">
+                            <strong>Local:</strong> Casa do Usuário
+                            <span>Rua Euclydes da Cunha, 11, Gonzaga, Santos - SP</span>
+                            <strong>OS:</strong> ---
+                        </td>
+                        <td class="location-cell">
+                            <strong>Local:</strong> J.C. Castro Silva & Cia
+                            <span>Rua Sebastião Barreto, 70, Centro, Tangará da Serra - MT</span>
+                            <strong>OS:</strong> 100147062
+                        </td>
+                        <td class="center-col">1.849 km</td>
+                        <td class="money-col">R$ 1.849,91</td>
+                    </tr>
+                    <tr>
+                        <td>08/01/2026</td>
+                        <td class="location-cell">
+                            <strong>Local:</strong> J.C. Castro Silva & Cia
+                            <span>Rua Sebastião Barreto, 70, Tangará da Serra - MT</span>
+                        </td>
+                        <td class="location-cell">
+                            <strong>Local:</strong> Casa do Usuário
+                            <span>Rua Euclydes da Cunha, 11, Santos - SP</span>
+                        </td>
+                        <td class="center-col">1.852 km</td>
+                        <td class="money-col">R$ 1.852,21</td>
+                    </tr>
+                    <tr>
+                        <td>12/01/2026</td>
+                        <td class="location-cell">
+                            <strong>Local:</strong> Escritório Regional
+                            <span>Av. Paulista, 1000, São Paulo - SP</span>
+                        </td>
+                        <td class="location-cell">
+                            <strong>Local:</strong> Visita Cliente X
+                            <span>Rua Augusta, 500, São Paulo - SP</span>
+                            <strong>OS:</strong> 5502
+                        </td>
+                        <td class="center-col">5 km</td>
+                        <td class="money-col">R$ 5,00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-expenses no-break">
+            <div class="section-title">
+                <span>🧾 Despesas Avulsas</span>
+                <span>Subtotal: R$ 47,00</span>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th width="12%">Data</th>
+                        <th width="20%">Tipo</th>
+                        <th width="35%">Descrição / Local</th>
+                        <th width="13%">Status</th>
+                        <th width="10%" class="money-col">Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>20/01/2026</td>
+                        <td>Almoço</td>
+                        <td>Restaurante Prato Cheio</td>
+                        <td>Aprovado</td>
+                        <td class="money-col">R$ 35,00</td>
+                    </tr>
+                    <tr>
+                        <td>22/01/2026</td>
+                        <td>Estacionamento</td>
+                        <td>Estapar - Reunião Diretoria</td>
+                        <td>Aprovado</td>
+                        <td class="money-col">R$ 12,00</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4 style="margin-top: 15px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Comprovantes</h4>
+            <div class="receipts-grid">
+                
+                <div class="receipt-card">
+                    <img src="https://www.topdata.com.br/media/comprovante-de-ponto-do-trabalhador.jpg" alt="Comprovante 1">
+                    <div class="receipt-info">
+                        <strong>20/01 - Almoço</strong><br>
+                        R$ 35,00
+                    </div>
+                </div>
+
+                <div class="receipt-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5pTA5ea2jfHaulKvDCegw0y7KSs0BBQCy3w&s" alt="Comprovante 2">
+                    <div class="receipt-info">
+                        <strong>22/01 - Estacionamento</strong><br>
+                        R$ 12,00
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="summary-box no-break">
+            <div class="summary-row">
+                <span>Total por Distância</span>
+                <span>R$ 7.226,80</span>
+            </div>
+            <div class="summary-row">
+                <span>Total Avulso (Reembolsável)</span>
+                <span>R$ 47,00</span>
+            </div>
+            <div class="summary-row discount-text">
+                <span>(-) Adiantamento Recebido</span>
+                <span>- R$ 200,00</span>
+            </div>
+            <div class="summary-row">
+                <span>(+/-) Margem de Erro / Ajuste</span>
+                <span>R$ 0,00</span>
+            </div>
+            <div class="summary-row total">
+                <span>TOTAL A PAGAR</span>
+                <span>R$ 7.073,80</span>
+            </div>
+        </div>
+
+        <div class="terms no-break">
+            <p><strong>Termos de Ciência:</strong> Declaro para os devidos fins que as despesas aqui relacionadas foram realizadas em serviço da empresa, assumindo total responsabilidade pela veracidade das informações apresentadas. Estou ciente de que a falsificação deste documento pode acarretar medidas disciplinares.</p>
+        </div>
+
+        <div id="signaturesArea" class="signatures-area two-cols no-break">
+            
+            <div class="sig-block">
+                <div class="signed-badge">✓ Assinado</div>
+                <div class="digital-sig-content">
+                    <div class="sig-script">Sheila Barros</div>
+                    <div class="sig-hash">Token: 8f4d-2a1c | IP: 192.168.1.55</div>
+                    <div class="sig-hash">05/02/2026 14:30:22</div>
+                </div>
+                <div class="sig-info">
+                    <strong>Sheila Barros</strong>
+                    <span>Colaborador</span>
+                </div>
+            </div>
+            
+            <div class="sig-block">
+                <div class="signed-badge">✓ Aprovado</div>
+                <div class="digital-sig-content">
+                    <div class="sig-script">Raphael Oliveira</div>
+                    <div class="sig-hash">Token: b7e3-9x0y | IP: 10.0.0.12</div>
+                    <div class="sig-hash">06/02/2026 09:15:00</div>
+                </div>
+                <div class="sig-info">
+                    <strong>Raphael Oliveira</strong>
+                    <span>Gestor Responsável</span>
+                </div>
+            </div>
+
+            <div class="sig-block" id="sig3" style="display: none;">
+                <div class="signed-badge">✓ Visto</div>
+                <div class="digital-sig-content">
+                    <div class="sig-script">Carla Mendes</div>
+                    <div class="sig-hash">Token: f1a2-3b4c | IP: 200.100.50.25</div>
+                    <div class="sig-hash">06/02/2026 11:45:10</div>
+                </div>
+                <div class="sig-info">
+                    <strong>Carla Mendes</strong>
+                    <span>Diretoria / Financeiro</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleSignatures(num) {
+            const container = document.getElementById('signaturesArea');
+            const sig3 = document.getElementById('sig3');
+            container.classList.remove('two-cols', 'three-cols');
+
+            if (num === 2) {
+                container.classList.add('two-cols');
+                sig3.style.display = 'none';
+            } else {
+                container.classList.add('three-cols');
+                sig3.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
